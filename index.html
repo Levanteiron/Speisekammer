@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Speisekammer — Martin & Katharina</title>
+  <title>Speisekammer — Martin &amp; Katharina</title>
   <style>
     :root {
       --bg: #F6F2EA;
@@ -243,120 +243,7 @@
       steps: [
         `${ingredients.slice(0, 3).join(", ")} vorbereiten und zuschneiden.`,
         `Hauptkomponente anbraten bzw. aufsetzen (${mins} Min Gesamtdauer).`,
-        `${tip}`
-      ],
-      rating: "neutral",
-      comments: []
-    }));
-
-    const GENERATED_IDEAS = (() => {
-      const PROFILES = {
-        Mediterran: {
-          proteins: ["Lachsfilet", "Wolfsbarsch", "Hähnchenbrust", "Garnelen", "Kichererbsen", "Weiße Bohnen", "Ricotta-Gnocchi"],
-          bases: ["mit Vollkornspaghetti", "mit Risotto", "mit Orzo", "mit Ciabatta", "mit Ofenkartoffeln"],
-          veg: ["Zucchini & Cherrytomaten", "Fenchel & Tomaten", "Aubergine & Basilikum", "Spinat & Pinienkerne", "Artischocken & Oliven", "Paprika & Kapern"],
-          sauces: ["Zitronen-Olivenöl", "Weißwein-Knoblauch", "Tomaten-Kräuter-Sud", "Basilikum-Pesto-Note", "Kapern-Butter"],
-          finishes: ["Parmesan", "geröstete Pinienkerne", "Zitronenabrieb", "frisches Basilikum"],
-          meals: ["Abendbrot", "Mittag", "Abendbrot"],
-          kcalBase: 510,
-          proteinBase: 34
-        },
-        Nordisch: {
-          proteins: ["Kabeljau", "Lachs", "Matjes-Alternative (Hering)", "Scholle", "Forelle", "Rote Linsen"],
-          bases: ["mit Dillkartoffeln", "mit Roggenbrot", "mit Graupen", "mit Petersilienkartoffeln", "mit Hafer-Crumble"],
-          veg: ["Rosenkohl & Apfel", "Grünkohl & Zwiebel", "Rotkohl & Birne", "Wirsing & Kümmel", "Möhren & Pastinaken", "Gurke & Dill"],
-          sauces: ["Senf-Dill-Sauce", "braune Butter", "Meerrettich-Schmand", "klare Fischbrühe", "Apfel-Zwiebel-Jus"],
-          finishes: ["frischer Dill", "geröstete Sonnenblumenkerne", "Zitronensaft", "Schnittlauch"],
-          meals: ["Abendbrot", "Abendbrot", "Mittag"],
-          kcalBase: 490,
-          proteinBase: 36
-        },
-        Klassisch: {
-          proteins: ["Rinderhüfte", "Schweinefilet", "Hähnchenkeulen", "Linsen-Bratling", "Kabeljau", "Pilz-Ragout"],
-          bases: ["mit Kartoffelpüree", "mit Salzkartoffeln", "mit Spätzle", "mit Semmelknödel-Scheiben", "mit Ofengemüse"],
-          veg: ["Rosenkohl", "Bohnen im Speckmantel", "Erbsen & Möhren", "Sauerkraut mit Apfel", "Kohlrabi", "Lauch & Sellerie"],
-          sauces: ["dunkler Bratensaft", "Senf-Rahm", "Apfel-Zwiebel-Sauce", "Kräuterbutter", "Wacholder-Jus"],
-          finishes: ["Petersilie", "Röstzwiebeln", "etwas Zitronensaft", "Muskat"],
-          meals: ["Abendbrot", "Mittag", "Abendbrot"],
-          kcalBase: 560,
-          proteinBase: 38
-        },
-        Asiatisch: {
-          proteins: ["Tofu (knusprig)", "Rindfleisch-Streifen", "Hähnchenschenkel", "Garnelen", "Edamame & Tofu", "Lachs"],
-          bases: ["mit Jasminreis", "mit Udon-Nudeln", "mit Glasnudeln", "mit Vollkornreis", "mit Blumenkohlreis"],
-          veg: ["Pak Choi & Knoblauch", "Brokkoli & Shiitake", "Zuckerschoten & Karotte", "Aubergine & Ingwer", "Chinakohl & Sesam"],
-          sauces: ["Ingwer-Soja-Glasur", "Knoblauch-Chili-Sud", "Sesam-Ponzu", "Teriyaki-Reduktion", "Erdnuss-Limetten-Sauce"],
-          finishes: ["gerösteter Sesam", "Frühlingszwiebeln", "Koriander", "Limettenspalte"],
-          meals: ["Abendbrot", "Mittag", "Abendbrot"],
-          kcalBase: 500,
-          proteinBase: 35
-        },
-        Orient: {
-          proteins: ["Kichererbsen", "Lammhack-Spieße", "Hähnchenbrust", "Rote Linsen", "Halloumi", "Falafel"],
-          bases: ["mit Couscous", "mit Bulgur", "mit Fladenbrot", "mit Safranreis", "mit Hummus-Bett"],
-          veg: ["Aubergine & Granatapfel", "Karotten & Kreuzkümmel", "Tomaten & Gurke", "Spinat & Knoblauch", "Blumenkohl & Mandeln"],
-          sauces: ["Tahini-Zitrone", "Knoblauch-Joghurt", "Harissa-Tomate", "Minz-Joghurt", "Granatapfel-Jus"],
-          finishes: ["Granatapfelkerne", "geröstete Mandeln", "Minze", "Sumach"],
-          meals: ["Mittag", "Abendbrot", "Abendbrot"],
-          kcalBase: 495,
-          proteinBase: 30
-        },
-        Mexikanisch: {
-          proteins: ["Schwarze Bohnen", "Hähnchenstreifen", "Rindfleisch-Barbacoa", "Putenbrust", "Süßkartoffel & Bohnen", "Garnelen"],
-          bases: ["mit Limettenreis", "mit Mais-Tortillas", "mit Nacho-Chips", "mit Quinoa", "mit Taco-Schalen"],
-          veg: ["Mais & Paprika", "Jalapeño & Tomate", "Avocado & Zwiebel", "Zucchini & Koriander", "Rote Zwiebeln & Limette"],
-          sauces: ["Chipotle-Tomate", "Salsa Verde", "Limetten-Knoblauch-Crema", "Koriander-Chili-Öl", "geröstete Paprika-Sauce"],
-          finishes: ["Koriander", "Limette", "Cotija/Feta-Brösel", "rote Zwiebelringe"],
-          meals: ["Abendbrot", "Mittag", "Abendbrot"],
-          kcalBase: 530,
-          proteinBase: 35
-        }
-      };
-
-      function mulberry32(seed) {
-        let a = seed >>> 0;
-        return function () {
-          a |= 0;
-          a = (a + 0x6D2B79F5) | 0;
-          let t = Math.imul(a ^ (a >>> 15), 1 | a);
-          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-        };
-      }
-
-      const rand = mulberry32(20261230);
-      const cuisines = Object.keys(PROFILES);
-      const seenTitles = new Set();
-      const pool = [];
-
-      function isValidCombo(protein, base, veg, sauce) {
-        const p = protein.toLowerCase();
-        const b = base.toLowerCase();
-        const v = veg.toLowerCase();
-        const s = sauce.toLowerCase();
-        if (p.includes("kartoffel") && b.includes("kartoffel")) return false;
-        if (p.includes("linsen") && v.includes("linsen")) return false;
-        if (s.includes("butter") && v.includes("speckmantel")) return false;
-        if (p.includes("knoblauch") && s.includes("knoblauch") && v.includes("knoblauch")) return false;
-        return true;
-      }
-
-      let guard = 0;
-      while (pool.length < 6000 && guard < 120000) {
-        guard++;
-        const cuisine = cuisines[guard % cuisines.length];
-        const prof = PROFILES[cuisine];
-        const protein = prof.proteins[Math.floor(rand() * prof.proteins.length)];
-        const base = prof.bases[Math.floor(rand() * prof.bases.length)];
-        const veg = prof.veg[Math.floor(rand() * prof.veg.length)];
-        const sauce = prof.sauces[Math.floor(rand() * prof.sauces.length)];
-        const finish = prof.finishes[Math.floor(rand() * prof.finishes.length)];
-        if (!isValidCombo(protein, base, veg, sauce)) continue;
-        const title = `${protein} ${base} mit ${veg} & ${sauce}`;
-        if (seenTitles.has(title)) continue;
-        seenTitles.add(title);
-        pool.push({
-          id: `gen-${pool.length + 1}`,
+        `${tip}` ], rating: "neutral", comments: [] }));  const GENERATED_IDEAS = (() => { const PROFILES = { Mediterran: { proteins: ["Lachsfilet", "Wolfsbarsch", "Hähnchenbrust", "Garnelen", "Kichererbsen", "Weiße Bohnen", "Ricotta-Gnocchi"], bases: ["mit Vollkornspaghetti", "mit Risotto", "mit Orzo", "mit Ciabatta", "mit Ofenkartoffeln"], veg: ["Zucchini & Cherrytomaten", "Fenchel & Tomaten", "Aubergine & Basilikum", "Spinat & Pinienkerne", "Artischocken & Oliven", "Paprika & Kapern"], sauces: ["Zitronen-Olivenöl", "Weißwein-Knoblauch", "Tomaten-Kräuter-Sud", "Basilikum-Pesto-Note", "Kapern-Butter"], finishes: ["Parmesan", "geröstete Pinienkerne", "Zitronenabrieb", "frisches Basilikum"], meals: ["Abendbrot", "Mittag", "Abendbrot"], kcalBase: 510, proteinBase: 34 }, Nordisch: { proteins: ["Kabeljau", "Lachs", "Matjes-Alternative (Hering)", "Scholle", "Forelle", "Rote Linsen"], bases: ["mit Dillkartoffeln", "mit Roggenbrot", "mit Graupen", "mit Petersilienkartoffeln", "mit Hafer-Crumble"], veg: ["Rosenkohl & Apfel", "Grünkohl & Zwiebel", "Rotkohl & Birne", "Wirsing & Kümmel", "Möhren & Pastinaken", "Gurke & Dill"], sauces: ["Senf-Dill-Sauce", "braune Butter", "Meerrettich-Schmand", "klare Fischbrühe", "Apfel-Zwiebel-Jus"], finishes: ["frischer Dill", "geröstete Sonnenblumenkerne", "Zitronensaft", "Schnittlauch"], meals: ["Abendbrot", "Abendbrot", "Mittag"], kcalBase: 490, proteinBase: 36 }, Klassisch: { proteins: ["Rinderhüfte", "Schweinefilet", "Hähnchenkeulen", "Linsen-Bratling", "Kabeljau", "Pilz-Ragout"], bases: ["mit Kartoffelpüree", "mit Salzkartoffeln", "mit Spätzle", "mit Semmelknödel-Scheiben", "mit Ofengemüse"], veg: ["Rosenkohl", "Bohnen im Speckmantel", "Erbsen & Möhren", "Sauerkraut mit Apfel", "Kohlrabi", "Lauch & Sellerie"], sauces: ["dunkler Bratensaft", "Senf-Rahm", "Apfel-Zwiebel-Sauce", "Kräuterbutter", "Wacholder-Jus"], finishes: ["Petersilie", "Röstzwiebeln", "etwas Zitronensaft", "Muskat"], meals: ["Abendbrot", "Mittag", "Abendbrot"], kcalBase: 560, proteinBase: 38 }, Asiatisch: { proteins: ["Tofu (knusprig)", "Rindfleisch-Streifen", "Hähnchenschenkel", "Garnelen", "Edamame & Tofu", "Lachs"], bases: ["mit Jasminreis", "mit Udon-Nudeln", "mit Glasnudeln", "mit Vollkornreis", "mit Blumenkohlreis"], veg: ["Pak Choi & Knoblauch", "Brokkoli & Shiitake", "Zuckerschoten & Karotte", "Aubergine & Ingwer", "Chinakohl & Sesam"], sauces: ["Ingwer-Soja-Glasur", "Knoblauch-Chili-Sud", "Sesam-Ponzu", "Teriyaki-Reduktion", "Erdnuss-Limetten-Sauce"], finishes: ["gerösteter Sesam", "Frühlingszwiebeln", "Koriander", "Limettenspalte"], meals: ["Abendbrot", "Mittag", "Abendbrot"], kcalBase: 500, proteinBase: 35 }, Orient: { proteins: ["Kichererbsen", "Lammhack-Spieße", "Hähnchenbrust", "Rote Linsen", "Halloumi", "Falafel"], bases: ["mit Couscous", "mit Bulgur", "mit Fladenbrot", "mit Safranreis", "mit Hummus-Bett"], veg: ["Aubergine & Granatapfel", "Karotten & Kreuzkümmel", "Tomaten & Gurke", "Spinat & Knoblauch", "Blumenkohl & Mandeln"], sauces: ["Tahini-Zitrone", "Knoblauch-Joghurt", "Harissa-Tomate", "Minz-Joghurt", "Granatapfel-Jus"], finishes: ["Granatapfelkerne", "geröstete Mandeln", "Minze", "Sumach"], meals: ["Mittag", "Abendbrot", "Abendbrot"], kcalBase: 495, proteinBase: 30 }, Mexikanisch: { proteins: ["Schwarze Bohnen", "Hähnchenstreifen", "Rindfleisch-Barbacoa", "Putenbrust", "Süßkartoffel & Bohnen", "Garnelen"], bases: ["mit Limettenreis", "mit Mais-Tortillas", "mit Nacho-Chips", "mit Quinoa", "mit Taco-Schalen"], veg: ["Mais & Paprika", "Jalapeño & Tomate", "Avocado & Zwiebel", "Zucchini & Koriander", "Rote Zwiebeln & Limette"], sauces: ["Chipotle-Tomate", "Salsa Verde", "Limetten-Knoblauch-Crema", "Koriander-Chili-Öl", "geröstete Paprika-Sauce"], finishes: ["Koriander", "Limette", "Cotija/Feta-Brösel", "rote Zwiebelringe"], meals: ["Abendbrot", "Mittag", "Abendbrot"], kcalBase: 530, proteinBase: 35 } };  function mulberry32(seed) { let a = seed >>> 0; return function () { a \vert{}= 0; a = (a + 0x6D2B79F5) \vert{} 0; let t = Math.imul(a ^ (a >>> 15), 1 \vert{} a); t = (t + Math.imul(t ^ (t >>> 7), 61 \vert{} t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }  const rand = mulberry32(20261230); const cuisines = Object.keys(PROFILES); const seenTitles = new Set(); const pool = [];  function isValidCombo(protein, base, veg, sauce) { const p = protein.toLowerCase(); const b = base.toLowerCase(); const v = veg.toLowerCase(); const s = sauce.toLowerCase(); if (p.includes("kartoffel") && b.includes("kartoffel")) return false; if (p.includes("linsen") && v.includes("linsen")) return false; if (s.includes("butter") && v.includes("speckmantel")) return false; if (p.includes("knoblauch") && s.includes("knoblauch") && v.includes("knoblauch")) return false; return true; }  let guard = 0; while (pool.length < 6000 && guard < 120000) { guard++; const cuisine = cuisines[guard \% cuisines.length]; const prof = PROFILES[cuisine]; const protein = prof.proteins[Math.floor(rand() * prof.proteins.length)]; const base = prof.bases[Math.floor(rand() * prof.bases.length)]; const veg = prof.veg[Math.floor(rand() * prof.veg.length)]; const sauce = prof.sauces[Math.floor(rand() * prof.sauces.length)]; const finish = prof.finishes[Math.floor(rand() * prof.finishes.length)]; if (!isValidCombo(protein, base, veg, sauce)) continue; const title = `${protein} ${base} mit${veg} & ${sauce}`; if (seenTitles.has(title)) continue; seenTitles.add(title); pool.push({ id: `gen-${pool.length + 1}`,
           title,
           cuisine,
           meal: prof.meals[Math.floor(rand() * prof.meals.length)],
@@ -366,8 +253,7 @@
           ingredients: [protein, base.replace(/^mit\s+/i, ""), veg, sauce, finish],
           tip: `Zum Schluss mit ${finish} abrunden – Säure und Salz erst ganz am Ende final abschmecken.`,
           steps: [
-            `${protein} würzen und ${veg} vorbereiten.`,
-            `${base.replace(/^mit\s+/i, "")} parallel garen.`,
+            `${protein} würzen und ${veg} vorbereiten.`, `${base.replace(/^mit\s+/i, "")} parallel garen.`,
             `${sauce} erhitzen, alles zusammenführen und mit ${finish} servieren.`
           ],
           rating: "neutral",
@@ -484,7 +370,7 @@
             ${chips}
             <div class="row">
               <button class="btn-ghost" onclick="setPage(${Math.max(1, state.page - 1)})">Zurück</button>
-              <span class="meta">Seite ${state.page} / ${maxPage}</span>
+              <span class="meta">Seite ${state.page} /${maxPage}</span>
               <button class="btn-ghost" onclick="setPage(${Math.min(maxPage, state.page + 1)})">Weiter</button>
             </div>
           </section>
@@ -520,104 +406,7 @@
       return `
         <article class="card" style="margin:0;">
           <strong style="cursor:pointer;" onclick="openDetail('${r.id}', ${!!r.isGenerated})">${r.title}</strong>
-          <div class="meta">${r.cuisine} · ${r.meal} · ${r.mins} Min · ${r.kcal} kcal · ${r.protein} g Protein</div>
+          <div class="meta">${r.cuisine} · ${r.meal} ·${r.mins} Min · ${r.kcal} kcal · ${r.protein} g Protein</div>
           <div class="tip">${r.tip}</div>
           <div class="row">
-            <button class="btn-ghost ${rating === "good" ? "good" : ""}" onclick="setRating('${r.id}','good',${!!r.isGenerated})">Gut</button>
-            <button class="btn-ghost ${rating === "bad" ? "bad" : ""}" onclick="setRating('${r.id}','bad',${!!r.isGenerated})">Schlecht</button>
-            <button class="btn-ghost" onclick="setRating('${r.id}','neutral',${!!r.isGenerated})">Neutral</button>
-            <button class="btn-ghost" onclick="openDetail('${r.id}',${!!r.isGenerated})">Details</button>
-          </div>
-        </article>
-      `;
-    }
-
-    window.openDetail = (id, isGen) => {
-      const r = isGen ? GENERATED_IDEAS.find(x => x.id === id) : state.collection.find(x => x.id === id);
-      if (!r) return;
-      const comments = (r.comments || []).map(c => `<div><strong>${c.author}:</strong> ${c.text} <span class="meta">(${c.date})</span></div>`).join("");
-      document.getElementById("detailContent").innerHTML = `
-        <h2 style="margin-top:0;">${r.title}</h2>
-        <div class="meta">${r.cuisine} · ${r.meal} · ${r.mins} Min · ${r.kcal} kcal · ${r.protein} g Protein</div>
-        <h4>Zutaten</h4>
-        <p>${r.ingredients.join(", ")}</p>
-        <h4>Zubereitung</h4>
-        <ol>${(r.steps || []).map(s => `<li>${s}</li>`).join("")}</ol>
-        <div class="tip">${r.tip}</div>
-        <div class="row">
-          ${isGen
-            ? `<button class="btn" onclick="adoptGen('${r.id}')">In Sammlung übernehmen</button>`
-            : `<button class="btn" onclick="closeDetail();openEdit('${r.id}')">Anpassen &amp; Zubereitung bearbeiten</button>`
-          }
-          <button class="btn-ghost" onclick="closeDetail()">Schließen</button>
-        </div>
-        ${!isGen ? `
-          <h4>Kommentare</h4>
-          ${comments || '<div class="meta">Noch keine Kommentare.</div>'}
-          <form class="row" onsubmit="addComment(event,'${r.id}')">
-            <select name="author" style="width:auto;margin:0;">
-              <option ${state.author === "Martin" ? "selected" : ""}>Martin</option>
-              <option ${state.author === "Katharina" ? "selected" : ""}>Katharina</option>
-            </select>
-            <input name="text" placeholder="Kommentar..." required style="flex:1;margin:0;" />
-            <button class="btn-ghost" type="submit">Posten</button>
-          </form>
-        ` : ""}
-      `;
-      document.getElementById("detailModal").classList.add("open");
-    };
-    window.closeDetail = () => document.getElementById("detailModal").classList.remove("open");
-
-    window.openEdit = (id) => {
-      const r = state.collection.find(x => x.id === id);
-      if (!r) return;
-      const f = document.querySelector("#editModal form");
-      f.id.value = r.id;
-      f.title.value = r.title;
-      f.cuisine.value = r.cuisine;
-      f.meal.value = r.meal;
-      f.mins.value = r.mins;
-      f.kcal.value = r.kcal;
-      f.protein.value = r.protein;
-      f.ingredients.value = r.ingredients.join(", ");
-      f.steps.value = (r.steps || []).join("\n");
-      f.tip.value = r.tip;
-      document.getElementById("editModal").classList.add("open");
-    };
-    window.closeEdit = () => document.getElementById("editModal").classList.remove("open");
-
-    window.saveEdit = (e) => {
-      e.preventDefault();
-      const f = e.target;
-      const r = state.collection.find(x => x.id === f.id.value);
-      if (!r) return;
-      r.title = f.title.value.trim();
-      r.cuisine = f.cuisine.value;
-      r.meal = f.meal.value;
-      r.mins = Number(f.mins.value);
-      r.kcal = Number(f.kcal.value);
-      r.protein = Number(f.protein.value);
-      r.ingredients = f.ingredients.value.split(",").map(s => s.trim()).filter(Boolean);
-      r.steps = f.steps.value.split("\n").map(s => s.trim()).filter(Boolean);
-      r.tip = f.tip.value.trim();
-      persist();
-      closeEdit();
-      render();
-    };
-
-    window.addComment = (e, id) => {
-      e.preventDefault();
-      const r = state.collection.find(x => x.id === id);
-      if (!r) return;
-      state.author = e.target.author.value;
-      r.comments.push({ author: state.author, text: e.target.text.value.trim(), date: new Date().toLocaleDateString("de-DE") });
-      persist();
-      openDetail(id, false);
-    };
-
-    window.addRecipe = (e) => {
-      e.preventDefault();
-      const f = new FormData(e.target);
-      state.collection.unshift({
-        id: "mk-" + Date.now(),
-        title: String(f
+            <button class="btn-ghost ${rating === "good" ? "good" : ""}" onclick="setRating('${r
