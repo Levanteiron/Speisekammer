@@ -56,6 +56,16 @@
       padding: 20px;
       margin-bottom: 16px;
     }
+    .error-box {
+      border: 1px solid var(--bad);
+      background: #fff6f5;
+      color: var(--bad);
+      border-radius: 12px;
+      padding: 16px;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+    }
     .quote {
       font-style: italic;
       color: var(--pine);
@@ -151,7 +161,7 @@
       <button data-tab="neu">Neues Rezept</button>
     </nav>
   </header>
-  <main id="app"></main>
+  <main id="app"><div class="card">Lade Speisekammer…</div></main>
 
   <div class="modal-backdrop" id="detailModal">
     <div class="modal" id="detailContent"></div>
@@ -187,226 +197,464 @@
   </div>
 
   <script>
-    const CUISINES = ["Alle", "Mediterran", "Klassisch", "Asiatisch", "Nordisch", "Orient", "Mexikanisch"];
-    const QUOTES = [
-      "„Kochen ist Liebe, die man sehen und schmecken kann.“",
-      "„Gutes Essen braucht vor allem gute Gesellschaft – und eine heiße Pfanne.“",
-      "„Ein Rezept ist eine Landkarte, kein Gesetz.“"
-    ];
-    const STORAGE_KEY = "speisekammer_mk_v3";
-
-    const INITIAL_COLLECTION = [
-      ["mk-01", "Martins Special (Vollkorn)-Spaghetti mit Weißwein, Sahne, Zitrone & Sonnenblumenkernen", "Mediterran", "Abendbrot", 25, 620, 26, ["Vollkornspaghetti", "Weißwein", "Sahne", "Zitrone", "Zucchini", "Cherrytomaten", "Sonnenblumenkerne", "Parmesan"], "Sonnenblumenkerne trocken rösten und Nudelwasser für die Emulsion aufheben."],
-      ["mk-02", "Nudeln mit Bacon, Zwiebeln, Paprika, Zucchini & Parmesan", "Mediterran", "Abendbrot", 22, 640, 32, ["Nudeln", "Bacon", "Zwiebeln", "Paprika", "Zucchini", "Parmesan"], "Bacon erst knusprig auslassen, dann Gemüse im Fett glasig dünsten."],
-      ["mk-03", "Mezzi Rigatoni mit Käsesauce", "Mediterran", "Mittag", 20, 610, 27, ["Mezzi Rigatoni", "Käse", "Sahne", "Muskat"], "Käse erst außerhalb der Hitze einrühren, damit nichts gerinnt."],
-      ["mk-04", "Risotto mit Weißwein, Zitrone, Zucchini, Cherrytomaten & Parmesan", "Mediterran", "Abendbrot", 35, 580, 22, ["Risottoreis", "Weißwein", "Zitrone", "Zucchini", "Cherrytomaten", "Parmesan", "Basilikum", "Champignons"], "Fond schubweise zugeben und zum Schluss kalte Butter/Parmesan einziehen."],
-      ["mk-05", "Zitronen-Erbsen-Risotto mit Knoblauch-Baguette", "Mediterran", "Abendbrot", 30, 560, 21, ["Risottoreis", "Erbsen", "Zitrone", "Knoblauch-Baguette"], "Erbsen erst in den letzten 3 Minuten zugeben."],
-      ["mk-06", "Pizza mit Thunfisch, Champignons und Schinken", "Mediterran", "Abendbrot", 25, 690, 41, ["Pizzateig", "Thunfisch", "Champignons", "Schinken", "Käse"], "Thunfisch gut abtropfen lassen."],
-      ["mk-07", "Pizzabrote mit Thunfisch, Tomate, Paprika & Gratinkäse", "Mediterran", "Mittag", 18, 520, 34, ["Brot", "Thunfisch", "Tomate", "Paprika", "Gratinkäse"], "Unter dem Grill kurz überbacken."],
-      ["mk-08", "Spaghetti aglio e olio", "Mediterran", "Abendbrot", 15, 540, 18, ["Spaghetti", "Knoblauch", "Olivenöl", "Chili", "Petersilie"], "Knoblauch bei milder Hitze goldgelb ziehen lassen."],
-      ["mk-09", "Bruschetta à la Katharina", "Mediterran", "Mittag", 15, 420, 14, ["Brot", "Tomaten", "Knoblauch", "Olivenöl", "Basilikum"], "Geröstetes Brot kurz mit Knoblauch abreiben."],
-      ["mk-10", "Ravioli mit Spinatfüllung, getrockneten Tomaten, Ricotta & Zitronensauce", "Mediterran", "Abendbrot", 20, 610, 25, ["Ravioli", "Spinat", "Getrocknete Tomaten", "Ricotta", "Zitrone"], "Etwas Öl aus dem Glas der getrockneten Tomaten nutzen."],
-      ["mk-11", "Lachs mit Tagliatelle in Zitronensauce", "Nordisch", "Abendbrot", 25, 680, 44, ["Tagliatelle", "Lachs", "Zitrone", "Sahne", "Dill"], "Lachs leicht glasig lassen."],
-      ["mk-12", "Spinat-Sahne-Penne mit Sonnenblumenkernen & Parmesan", "Mediterran", "Abendbrot", 22, 600, 25, ["Penne", "Spinat", "Sahne", "Sonnenblumenkerne", "Parmesan"], "Muskat frisch reiben."],
-      ["mk-13", "Nudelauflauf mit Feta, Cherrytomaten, Zucchini, Kaisergemüse & Sahne", "Mediterran", "Abendbrot", 40, 670, 28, ["Nudeln", "Feta", "Cherrytomaten", "Zucchini", "Kaisergemüse", "Sahne", "Gratinkäse", "Zitrone"], "Zitronenabrieb erst nach dem Backen geben."],
-      ["mk-14", "Nudelsalat", "Klassisch", "Mittag", 20, 510, 19, ["Nudeln", "Gemüse", "Essig", "Öl", "Kräuter"], "Nudeln lauwarm mit Dressing mischen."],
-      ["mk-15", "Gemüselasagne", "Mediterran", "Abendbrot", 45, 610, 27, ["Lasagneplatten", "Gemüse", "Tomaten", "Béchamelsauce", "Käse"], "Oberste Schicht gut mit Sauce abdecken."],
-      ["mk-16", "Makkaroniauflauf mit Tomaten und Käse", "Klassisch", "Abendbrot", 35, 640, 30, ["Makkaroni", "Tomaten", "Käse"], "Kurz vor Ende goldbraun gratinieren."],
-      ["mk-17", "Baked Feta Pasta", "Mediterran", "Abendbrot", 35, 630, 24, ["Feta", "Cherrytomaten", "Pasta", "Olivenöl", "Knoblauch"], "Heiße Nudeln direkt unter den Feta heben."],
-      ["mk-18", "Vegane Bolognese mit Sojaflocken", "Orient", "Abendbrot", 30, 520, 36, ["Sojaflocken", "Tomaten", "Karotten", "Sellerie", "Zwiebeln"], "Sojaflocken vorab in Brühe quellen lassen."],
-      ["mk-19", "Spanische Tapas — Auswahl", "Mediterran", "Abendbrot", 35, 590, 27, ["Tapas-Auswahl", "Brot", "Oliven"], "Warme und kalte Komponenten gestaffelt anrichten."],
-      ["mk-20", "Tomatensuppe mit Zwiebelbaguette", "Mediterran", "Mittag", 25, 430, 14, ["Tomaten", "Zwiebeln", "Zwiebelbaguette"], "Mit einem Schuss Olivenöl veredeln."],
-      ["mk-21", "Pasta all'arrabiata mit Hähnchen", "Mediterran", "Abendbrot", 25, 590, 45, ["Pasta", "Hähnchen", "Chili", "Tomaten"], "Chili kurz mitrösten, nicht verbrennen."],
-      ["mk-22", "Pasta alla Norma", "Mediterran", "Abendbrot", 30, 570, 22, ["Pasta", "Aubergine", "Tomaten", "Ricotta salata"], "Aubergine vorab salzen und scharf anbraten."],
-      ["mk-23", "Gnocchi-Gemüse-Pfanne", "Mediterran", "Abendbrot", 18, 530, 21, ["Gnocchi", "Gemüse", "Kräuter"], "Gnocchi direkt in der Pfanne anrösten."],
-      ["mk-24", "Flammkuchen mit Rote Bete, Zucchini & Speckwürfel", "Klassisch", "Abendbrot", 22, 610, 25, ["Flammkuchenteig", "Rote Bete", "Zucchini", "Speckwürfel", "Schmand"], "Dünn ausrollen und heiß backen."],
-      ["mk-25", "Nudeln mit Fenchel, Zucchini, Bacon, Crème fraîche & Zitrone", "Mediterran", "Abendbrot", 25, 620, 27, ["Nudeln", "Fenchel", "Zucchini", "Bacon", "Crème fraîche", "Zitrone"], "Fenchelgrün zum Garnieren aufheben."],
-      ["mk-26", "Rosmarinkartöffelchen mit Kabeljau", "Nordisch", "Abendbrot", 35, 510, 41, ["Kartoffeln", "Kabeljau", "Rosmarin", "Olivenöl"], "Kartoffeln zuerst vorbacken."],
-      ["mk-27", "Panierter Fisch mit Kartoffelsalat", "Nordisch", "Abendbrot", 30, 620, 36, ["Fisch", "Paniermehl", "Kartoffelsalat"], "Pfanne nicht überladen."],
-      ["mk-28", "Schweinemedaillons in Apfel-Senf-Sauce, Möhren & Ofenkartoffeln", "Klassisch", "Abendbrot", 40, 610, 44, ["Schweinemedaillons", "Äpfel", "Senf", "Möhren", "Kartoffeln"], "In der Sauce nur sanft garziehen."],
-      ["mk-29", "Entenbrust à l'Orange / Entenkeulen mit Rotkohl & Kartoffeln", "Klassisch", "Abendbrot", 55, 720, 42, ["Ente", "Orange", "Rotkohl", "Kartoffeln"], "Haut kalt anbraten, um Fett auszulassen."],
-      ["mk-30", "Rindfleischstreifen mit Paprika", "Asiatisch", "Abendbrot", 22, 540, 46, ["Rindfleisch", "Paprika", "Sojasauce", "Knoblauch"], "Portionsweise scharf anbraten."],
-      ["mk-31", "Rinderrouladen mit Rotkohl & Kartoffelstampf", "Klassisch", "Abendbrot", 90, 690, 49, ["Rinderrouladen", "Cornichons", "Senf", "Zwiebeln", "Rotkohl", "Kartoffeln"], "Sud nach dem Schmoren entfetten."],
-      ["mk-32", "Spargel mit Sauce Hollandaise / brauner Butter, Schinken & Kartoffeln", "Klassisch", "Abendbrot", 30, 560, 32, ["Spargel", "Schinken", "Kartoffeln", "Butter"], "Mit einer Prise Zucker und Salz garziehen."],
-      ["mk-33", "Schlemmerfilet mit Reis und Buttergemüse", "Nordisch", "Abendbrot", 35, 580, 39, ["Schlemmerfilet", "Reis", "Buttergemüse"], "Offen überkrusten lassen."],
-      ["mk-34", "Fisch in Alufolie mit Gemüse", "Nordisch", "Abendbrot", 25, 440, 38, ["Fisch", "Gemüse", "Zitrone", "Kräuter"], "Päckchen gut verschließen."],
-      ["mk-35", "Pommes und Ofengemüse mit Feta / Hähnchenkeulen", "Mediterran", "Abendbrot", 40, 660, 40, ["Pommes", "Ofengemüse", "Feta", "Hähnchenkeulen"], "Einmal wenden."],
-      ["mk-36", "Ofengemüse-Sandwich mit Feta, Hummus & Sauerteigbrot", "Orient", "Mittag", 20, 510, 22, ["Sauerteigbrot", "Ofengemüse", "Feta", "Hummus"], "Hummus als Feuchtigkeitsschutz aufstreichen."],
-      ["mk-37", "Spinat-Schafskäse-Kartoffelgratin", "Mediterran", "Abendbrot", 45, 630, 26, ["Kartoffeln", "Spinat", "Schafskäse", "Sahne"], "Kartoffeln dünn hobeln."],
-      ["mk-38", "Kürbissuppe mit Ofenkürbis, gerösteten Kürbiskernen & Koriander", "Klassisch", "Mittag", 30, 450, 15, ["Hokkaido", "Kürbiskerne", "Koriander", "Brühe"], "Kürbiskerne trocken anrösten."],
-      ["mk-39", "Kartoffelsuppe mit Würstchen und Schmand", "Klassisch", "Mittag", 30, 550, 21, ["Kartoffeln", "Würstchen", "Schmand", "Lauch"], "Würstchen erst am Schluss erwärmen."],
-      ["mk-40", "Kartoffelpüree mit Sauerkraut und Nürnberger Würstchen", "Klassisch", "Abendbrot", 30, 640, 28, ["Kartoffeln", "Sauerkraut", "Nürnberger Würstchen"], "Sauerkraut mit Apfel oder Kümmel abschmecken."],
-      ["mk-41", "Kartoffelpüree mit Spinat und Fischstäbchen", "Nordisch", "Abendbrot", 25, 570, 29, ["Kartoffeln", "Spinat", "Fischstäbchen"], "Püree locker stampfen."],
-      ["mk-42", "Schaschlik-Spieße mit Paprika, Zwiebeln & Hähnchen in Honig-Bier-Glasur", "Klassisch", "Abendbrot", 35, 610, 45, ["Hähnchen", "Paprika", "Zwiebeln", "Honig", "Bier"], "Glasur erst am Schluss einpinseln."]
-    ].map(([id, title, cuisine, meal, mins, kcal, protein, ingredients, tip]) => ({
-      id, title, cuisine, meal, mins, kcal, protein, ingredients, tip,
-      steps: [
-        `${ingredients.slice(0, 3).join(", ")} vorbereiten und zuschneiden.`,
-        `Hauptkomponente anbraten bzw. aufsetzen (${mins} Min Gesamtdauer).`,
-        `${tip}` ], rating: "neutral", comments: [] }));  const GENERATED_IDEAS = (() => { const PROFILES = { Mediterran: { proteins: ["Lachsfilet", "Wolfsbarsch", "Hähnchenbrust", "Garnelen", "Kichererbsen", "Weiße Bohnen", "Ricotta-Gnocchi"], bases: ["mit Vollkornspaghetti", "mit Risotto", "mit Orzo", "mit Ciabatta", "mit Ofenkartoffeln"], veg: ["Zucchini & Cherrytomaten", "Fenchel & Tomaten", "Aubergine & Basilikum", "Spinat & Pinienkerne", "Artischocken & Oliven", "Paprika & Kapern"], sauces: ["Zitronen-Olivenöl", "Weißwein-Knoblauch", "Tomaten-Kräuter-Sud", "Basilikum-Pesto-Note", "Kapern-Butter"], finishes: ["Parmesan", "geröstete Pinienkerne", "Zitronenabrieb", "frisches Basilikum"], meals: ["Abendbrot", "Mittag", "Abendbrot"], kcalBase: 510, proteinBase: 34 }, Nordisch: { proteins: ["Kabeljau", "Lachs", "Matjes-Alternative (Hering)", "Scholle", "Forelle", "Rote Linsen"], bases: ["mit Dillkartoffeln", "mit Roggenbrot", "mit Graupen", "mit Petersilienkartoffeln", "mit Hafer-Crumble"], veg: ["Rosenkohl & Apfel", "Grünkohl & Zwiebel", "Rotkohl & Birne", "Wirsing & Kümmel", "Möhren & Pastinaken", "Gurke & Dill"], sauces: ["Senf-Dill-Sauce", "braune Butter", "Meerrettich-Schmand", "klare Fischbrühe", "Apfel-Zwiebel-Jus"], finishes: ["frischer Dill", "geröstete Sonnenblumenkerne", "Zitronensaft", "Schnittlauch"], meals: ["Abendbrot", "Abendbrot", "Mittag"], kcalBase: 490, proteinBase: 36 }, Klassisch: { proteins: ["Rinderhüfte", "Schweinefilet", "Hähnchenkeulen", "Linsen-Bratling", "Kabeljau", "Pilz-Ragout"], bases: ["mit Kartoffelpüree", "mit Salzkartoffeln", "mit Spätzle", "mit Semmelknödel-Scheiben", "mit Ofengemüse"], veg: ["Rosenkohl", "Bohnen im Speckmantel", "Erbsen & Möhren", "Sauerkraut mit Apfel", "Kohlrabi", "Lauch & Sellerie"], sauces: ["dunkler Bratensaft", "Senf-Rahm", "Apfel-Zwiebel-Sauce", "Kräuterbutter", "Wacholder-Jus"], finishes: ["Petersilie", "Röstzwiebeln", "etwas Zitronensaft", "Muskat"], meals: ["Abendbrot", "Mittag", "Abendbrot"], kcalBase: 560, proteinBase: 38 }, Asiatisch: { proteins: ["Tofu (knusprig)", "Rindfleisch-Streifen", "Hähnchenschenkel", "Garnelen", "Edamame & Tofu", "Lachs"], bases: ["mit Jasminreis", "mit Udon-Nudeln", "mit Glasnudeln", "mit Vollkornreis", "mit Blumenkohlreis"], veg: ["Pak Choi & Knoblauch", "Brokkoli & Shiitake", "Zuckerschoten & Karotte", "Aubergine & Ingwer", "Chinakohl & Sesam"], sauces: ["Ingwer-Soja-Glasur", "Knoblauch-Chili-Sud", "Sesam-Ponzu", "Teriyaki-Reduktion", "Erdnuss-Limetten-Sauce"], finishes: ["gerösteter Sesam", "Frühlingszwiebeln", "Koriander", "Limettenspalte"], meals: ["Abendbrot", "Mittag", "Abendbrot"], kcalBase: 500, proteinBase: 35 }, Orient: { proteins: ["Kichererbsen", "Lammhack-Spieße", "Hähnchenbrust", "Rote Linsen", "Halloumi", "Falafel"], bases: ["mit Couscous", "mit Bulgur", "mit Fladenbrot", "mit Safranreis", "mit Hummus-Bett"], veg: ["Aubergine & Granatapfel", "Karotten & Kreuzkümmel", "Tomaten & Gurke", "Spinat & Knoblauch", "Blumenkohl & Mandeln"], sauces: ["Tahini-Zitrone", "Knoblauch-Joghurt", "Harissa-Tomate", "Minz-Joghurt", "Granatapfel-Jus"], finishes: ["Granatapfelkerne", "geröstete Mandeln", "Minze", "Sumach"], meals: ["Mittag", "Abendbrot", "Abendbrot"], kcalBase: 495, proteinBase: 30 }, Mexikanisch: { proteins: ["Schwarze Bohnen", "Hähnchenstreifen", "Rindfleisch-Barbacoa", "Putenbrust", "Süßkartoffel & Bohnen", "Garnelen"], bases: ["mit Limettenreis", "mit Mais-Tortillas", "mit Nacho-Chips", "mit Quinoa", "mit Taco-Schalen"], veg: ["Mais & Paprika", "Jalapeño & Tomate", "Avocado & Zwiebel", "Zucchini & Koriander", "Rote Zwiebeln & Limette"], sauces: ["Chipotle-Tomate", "Salsa Verde", "Limetten-Knoblauch-Crema", "Koriander-Chili-Öl", "geröstete Paprika-Sauce"], finishes: ["Koriander", "Limette", "Cotija/Feta-Brösel", "rote Zwiebelringe"], meals: ["Abendbrot", "Mittag", "Abendbrot"], kcalBase: 530, proteinBase: 35 } };  function mulberry32(seed) { let a = seed >>> 0; return function () { a \vert{}= 0; a = (a + 0x6D2B79F5) \vert{} 0; let t = Math.imul(a ^ (a >>> 15), 1 \vert{} a); t = (t + Math.imul(t ^ (t >>> 7), 61 \vert{} t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }  const rand = mulberry32(20261230); const cuisines = Object.keys(PROFILES); const seenTitles = new Set(); const pool = [];  function isValidCombo(protein, base, veg, sauce) { const p = protein.toLowerCase(); const b = base.toLowerCase(); const v = veg.toLowerCase(); const s = sauce.toLowerCase(); if (p.includes("kartoffel") && b.includes("kartoffel")) return false; if (p.includes("linsen") && v.includes("linsen")) return false; if (s.includes("butter") && v.includes("speckmantel")) return false; if (p.includes("knoblauch") && s.includes("knoblauch") && v.includes("knoblauch")) return false; return true; }  let guard = 0; while (pool.length < 6000 && guard < 120000) { guard++; const cuisine = cuisines[guard \% cuisines.length]; const prof = PROFILES[cuisine]; const protein = prof.proteins[Math.floor(rand() * prof.proteins.length)]; const base = prof.bases[Math.floor(rand() * prof.bases.length)]; const veg = prof.veg[Math.floor(rand() * prof.veg.length)]; const sauce = prof.sauces[Math.floor(rand() * prof.sauces.length)]; const finish = prof.finishes[Math.floor(rand() * prof.finishes.length)]; if (!isValidCombo(protein, base, veg, sauce)) continue; const title = `${protein} ${base} mit${veg} & ${sauce}`; if (seenTitles.has(title)) continue; seenTitles.add(title); pool.push({ id: `gen-${pool.length + 1}`,
-          title,
-          cuisine,
-          meal: prof.meals[Math.floor(rand() * prof.meals.length)],
-          mins: 18 + Math.floor(rand() * 28),
-          kcal: prof.kcalBase + Math.floor((rand() - 0.45) * 180),
-          protein: prof.proteinBase + Math.floor((rand() - 0.4) * 16),
-          ingredients: [protein, base.replace(/^mit\s+/i, ""), veg, sauce, finish],
-          tip: `Zum Schluss mit ${finish} abrunden – Säure und Salz erst ganz am Ende final abschmecken.`,
-          steps: [
-            `${protein} würzen und ${veg} vorbereiten.`, `${base.replace(/^mit\s+/i, "")} parallel garen.`,
-            `${sauce} erhitzen, alles zusammenführen und mit ${finish} servieren.`
-          ],
-          rating: "neutral",
-          comments: [],
-          isGenerated: true
-        });
-      }
-      return pool;
-    })();
-
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    let state = {
-      tab: "start",
-      cuisine: "Alle",
-      query: "",
-      hideBad: true,
-      quoteIdx: 0,
-      page: 1,
-      author: saved?.author || "Martin",
-      collection: saved?.collection || INITIAL_COLLECTION,
-      genRatings: saved?.genRatings || {}
-    };
-
-    function persist() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        author: state.author,
-        collection: state.collection,
-        genRatings: state.genRatings
-      }));
-    }
-
-    function getRating(r) {
-      return r.isGenerated ? (state.genRatings[r.id] || "neutral") : (r.rating || "neutral");
-    }
-
-    function setRating(id, val, isGen) {
-      if (isGen) {
-        state.genRatings[id] = val;
-      } else {
-        const r = state.collection.find(x => x.id === id);
-        if (r) r.rating = val;
-      }
-      persist();
-      render();
-    }
-
-    function weatherTop5() {
-      const warmKeywords = ["Suppe", "Eintopf", "Auflauf", "Rouladen", "Ente", "Risotto", "Gratin", "Püree", "Kürbis", "Linsen"];
-      return state.collection
-        .map(r => ({
-          r,
-          score: (warmKeywords.some(k => r.title.toLowerCase().includes(k.toLowerCase())) ? 2 : 0) +
-            (r.rating === "good" ? 3 : r.rating === "bad" ? -5 : 0)
-        }))
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 5)
-        .map(x => x.r);
-    }
-
-    function render() {
-      document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
+    function showFatalError(err) {
       const app = document.getElementById("app");
-      const chips = `<div class="chips">${CUISINES.map(c => `<button class="chip ${state.cuisine === c ? "active" : ""}" onclick="setCuisine('${c}')">${c}</button>`).join("")}</div>`;
+      if (!app) return;
+      app.innerHTML = `<div class="error-box">JS-Fehler beim Starten:\n${err && err.stack ? err.stack : String(err)}</div>`;
+    }
+    window.addEventListener("error", e => showFatalError(e.error || e.message));
 
-      if (state.tab === "start") {
-        app.innerHTML = `
-          <section class="card">
-            <div class="meta">Dezember · Wärmendes Wetter</div>
-            <h1 style="margin:6px 0 8px;">Willkommen zurück, Martin &amp; Katharina</h1>
-            <div class="quote">${QUOTES[state.quoteIdx % QUOTES.length]} <button class="btn-ghost" onclick="nextQuote()">Nächstes Zitat</button></div>
-            ${chips}
-          </section>
-          <section class="card">
-            <h2 style="margin-top:0;">Top 5 zum Wetter</h2>
-            <div class="grid">${weatherTop5().map(cardHtml).join("")}</div>
-          </section>
-        `;
-      } else if (state.tab === "sammlung") {
-        const list = state.collection.filter(r =>
-          (state.cuisine === "Alle" || r.cuisine === state.cuisine) &&
-          (!state.hideBad || getRating(r) !== "bad") &&
-          (!state.query || r.title.toLowerCase().includes(state.query.toLowerCase()))
-        );
-        app.innerHTML = `
-          <section class="card">
-            <h2 style="margin-top:0;">Unsere Sammlung (${list.length})</h2>
-            <input placeholder="Suchen..." value="${state.query}" oninput="setQuery(this.value)" />
-            <label style="display:inline-flex;gap:8px;align-items:center;"><input type="checkbox" ${state.hideBad ? "checked" : ""} onchange="toggleBad(this.checked)" style="width:auto;margin:0;" /> Schlecht bewertete ausblenden</label>
-            ${chips}
-          </section>
-          <div class="grid">${list.map(cardHtml).join("")}</div>
-        `;
-      } else if (state.tab === "top") {
-        const tops = [...state.collection, ...GENERATED_IDEAS.filter(g => state.genRatings[g.id] === "good")]
-          .filter(r => getRating(r) === "good");
-        app.innerHTML = `
-          <section class="card"><h2 style="margin-top:0;">Top Rezepte (${tops.length})</h2></section>
-          <div class="grid">${tops.length ? tops.map(cardHtml).join("") : '<div class="card">Noch keine Gerichte als „Gut“ markiert.</div>'}</div>
-        `;
-      } else if (state.tab === "vorschlaege") {
-        const list = GENERATED_IDEAS.filter(r =>
-          (state.cuisine === "Alle" || r.cuisine === state.cuisine) &&
-          (!state.hideBad || getRating(r) !== "bad") &&
-          (!state.query || r.title.toLowerCase().includes(state.query.toLowerCase()))
-        );
-        const pageSize = 24;
-        const maxPage = Math.max(1, Math.ceil(list.length / pageSize));
-        state.page = Math.min(state.page, maxPage);
-        const slice = list.slice((state.page - 1) * pageSize, state.page * pageSize);
-        app.innerHTML = `
-          <section class="card">
-            <h2 style="margin-top:0;">Vorschläge (${list.length.toLocaleString("de-DE")} Treffer)</h2>
-            <input placeholder="Nach Zutat oder Richtung suchen..." value="${state.query}" oninput="setQuery(this.value)" />
-            ${chips}
+    try {
+      const CUISINES = ["Alle", "Mediterran", "Klassisch", "Asiatisch", "Nordisch", "Orient", "Mexikanisch"];
+      const QUOTES = [
+        "„Kochen ist Liebe, die man sehen und schmecken kann.“",
+        "„Gutes Essen braucht vor allem gute Gesellschaft – und eine heiße Pfanne.“",
+        "„Ein Rezept ist eine Landkarte, kein Gesetz.“"
+      ];
+      const STORAGE_KEY = "speisekammer_mk_v4";
+
+      const INITIAL_COLLECTION = [
+        ["mk-01", "Martins Special (Vollkorn)-Spaghetti mit Weißwein, Sahne, Zitrone & Sonnenblumenkernen", "Mediterran", "Abendbrot", 25, 620, 26, ["Vollkornspaghetti", "Weißwein", "Sahne", "Zitrone", "Zucchini", "Cherrytomaten", "Sonnenblumenkerne", "Parmesan"], "Sonnenblumenkerne trocken rösten und Nudelwasser für die Emulsion aufheben."],
+        ["mk-02", "Nudeln mit Bacon, Zwiebeln, Paprika, Zucchini & Parmesan", "Mediterran", "Abendbrot", 22, 640, 32, ["Nudeln", "Bacon", "Zwiebeln", "Paprika", "Zucchini", "Parmesan"], "Bacon erst knusprig auslassen, dann Gemüse im Fett glasig dünsten."],
+        ["mk-03", "Mezzi Rigatoni mit Käsesauce", "Mediterran", "Mittag", 20, 610, 27, ["Mezzi Rigatoni", "Käse", "Sahne", "Muskat"], "Käse erst außerhalb der Hitze einrühren, damit nichts gerinnt."],
+        ["mk-04", "Risotto mit Weißwein, Zitrone, Zucchini, Cherrytomaten & Parmesan", "Mediterran", "Abendbrot", 35, 580, 22, ["Risottoreis", "Weißwein", "Zitrone", "Zucchini", "Cherrytomaten", "Parmesan", "Basilikum", "Champignons"], "Fond schubweise zugeben und zum Schluss kalte Butter/Parmesan einziehen."],
+        ["mk-05", "Zitronen-Erbsen-Risotto mit Knoblauch-Baguette", "Mediterran", "Abendbrot", 30, 560, 21, ["Risottoreis", "Erbsen", "Zitrone", "Knoblauch-Baguette"], "Erbsen erst in den letzten 3 Minuten zugeben."],
+        ["mk-06", "Pizza mit Thunfisch, Champignons und Schinken", "Mediterran", "Abendbrot", 25, 690, 41, ["Pizzateig", "Thunfisch", "Champignons", "Schinken", "Käse"], "Thunfisch gut abtropfen lassen."],
+        ["mk-07", "Pizzabrote mit Thunfisch, Tomate, Paprika & Gratinkäse", "Mediterran", "Mittag", 18, 520, 34, ["Brot", "Thunfisch", "Tomate", "Paprika", "Gratinkäse"], "Unter dem Grill kurz überbacken."],
+        ["mk-08", "Spaghetti aglio e olio", "Mediterran", "Abendbrot", 15, 540, 18, ["Spaghetti", "Knoblauch", "Olivenöl", "Chili", "Petersilie"], "Knoblauch bei milder Hitze goldgelb ziehen lassen."],
+        ["mk-09", "Bruschetta à la Katharina", "Mediterran", "Mittag", 15, 420, 14, ["Brot", "Tomaten", "Knoblauch", "Olivenöl", "Basilikum"], "Geröstetes Brot kurz mit Knoblauch abreiben."],
+        ["mk-10", "Ravioli mit Spinatfüllung, getrockneten Tomaten, Ricotta & Zitronensauce", "Mediterran", "Abendbrot", 20, 610, 25, ["Ravioli", "Spinat", "Getrocknete Tomaten", "Ricotta", "Zitrone"], "Etwas Öl aus dem Glas der getrockneten Tomaten nutzen."],
+        ["mk-11", "Lachs mit Tagliatelle in Zitronensauce", "Nordisch", "Abendbrot", 25, 680, 44, ["Tagliatelle", "Lachs", "Zitrone", "Sahne", "Dill"], "Lachs leicht glasig lassen."],
+        ["mk-12", "Spinat-Sahne-Penne mit Sonnenblumenkernen & Parmesan", "Mediterran", "Abendbrot", 22, 600, 25, ["Penne", "Spinat", "Sahne", "Sonnenblumenkerne", "Parmesan"], "Muskat frisch reiben."],
+        ["mk-13", "Nudelauflauf mit Feta, Cherrytomaten, Zucchini, Kaisergemüse & Sahne", "Mediterran", "Abendbrot", 40, 670, 28, ["Nudeln", "Feta", "Cherrytomaten", "Zucchini", "Kaisergemüse", "Sahne", "Gratinkäse", "Zitrone"], "Zitronenabrieb erst nach dem Backen geben."],
+        ["mk-14", "Nudelsalat", "Klassisch", "Mittag", 20, 510, 19, ["Nudeln", "Gemüse", "Essig", "Öl", "Kräuter"], "Nudeln lauwarm mit Dressing mischen."],
+        ["mk-15", "Gemüselasagne", "Mediterran", "Abendbrot", 45, 610, 27, ["Lasagneplatten", "Gemüse", "Tomaten", "Béchamelsauce", "Käse"], "Oberste Schicht gut mit Sauce abdecken."],
+        ["mk-16", "Makkaroniauflauf mit Tomaten und Käse", "Klassisch", "Abendbrot", 35, 640, 30, ["Makkaroni", "Tomaten", "Käse"], "Kurz vor Ende goldbraun gratinieren."],
+        ["mk-17", "Baked Feta Pasta", "Mediterran", "Abendbrot", 35, 630, 24, ["Feta", "Cherrytomaten", "Pasta", "Olivenöl", "Knoblauch"], "Heiße Nudeln direkt unter den Feta heben."],
+        ["mk-18", "Vegane Bolognese mit Sojaflocken", "Orient", "Abendbrot", 30, 520, 36, ["Sojaflocken", "Tomaten", "Karotten", "Sellerie", "Zwiebeln"], "Sojaflocken vorab in Brühe quellen lassen."],
+        ["mk-19", "Spanische Tapas — Auswahl", "Mediterran", "Abendbrot", 35, 590, 27, ["Tapas-Auswahl", "Brot", "Oliven"], "Warme und kalte Komponenten gestaffelt anrichten."],
+        ["mk-20", "Tomatensuppe mit Zwiebelbaguette", "Mediterran", "Mittag", 25, 430, 14, ["Tomaten", "Zwiebeln", "Zwiebelbaguette"], "Mit einem Schuss Olivenöl veredeln."],
+        ["mk-21", "Pasta all'arrabiata mit Hähnchen", "Mediterran", "Abendbrot", 25, 590, 45, ["Pasta", "Hähnchen", "Chili", "Tomaten"], "Chili kurz mitrösten, nicht verbrennen."],
+        ["mk-22", "Pasta alla Norma", "Mediterran", "Abendbrot", 30, 570, 22, ["Pasta", "Aubergine", "Tomaten", "Ricotta salata"], "Aubergine vorab salzen und scharf anbraten."],
+        ["mk-23", "Gnocchi-Gemüse-Pfanne", "Mediterran", "Abendbrot", 18, 530, 21, ["Gnocchi", "Gemüse", "Kräuter"], "Gnocchi direkt in der Pfanne anrösten."],
+        ["mk-24", "Flammkuchen mit Rote Bete, Zucchini & Speckwürfel", "Klassisch", "Abendbrot", 22, 610, 25, ["Flammkuchenteig", "Rote Bete", "Zucchini", "Speckwürfel", "Schmand"], "Dünn ausrollen und heiß backen."],
+        ["mk-25", "Nudeln mit Fenchel, Zucchini, Bacon, Crème fraîche & Zitrone", "Mediterran", "Abendbrot", 25, 620, 27, ["Nudeln", "Fenchel", "Zucchini", "Bacon", "Crème fraîche", "Zitrone"], "Fenchelgrün zum Garnieren aufheben."],
+        ["mk-26", "Rosmarinkartöffelchen mit Kabeljau", "Nordisch", "Abendbrot", 35, 510, 41, ["Kartoffeln", "Kabeljau", "Rosmarin", "Olivenöl"], "Kartoffeln zuerst vorbacken."],
+        ["mk-27", "Panierter Fisch mit Kartoffelsalat", "Nordisch", "Abendbrot", 30, 620, 36, ["Fisch", "Paniermehl", "Kartoffelsalat"], "Pfanne nicht überladen."],
+        ["mk-28", "Schweinemedaillons in Apfel-Senf-Sauce, Möhren & Ofenkartoffeln", "Klassisch", "Abendbrot", 40, 610, 44, ["Schweinemedaillons", "Äpfel", "Senf", "Möhren", "Kartoffeln"], "In der Sauce nur sanft garziehen."],
+        ["mk-29", "Entenbrust à l'Orange / Entenkeulen mit Rotkohl & Kartoffeln", "Klassisch", "Abendbrot", 55, 720, 42, ["Ente", "Orange", "Rotkohl", "Kartoffeln"], "Haut kalt anbraten, um Fett auszulassen."],
+        ["mk-30", "Rindfleischstreifen mit Paprika", "Asiatisch", "Abendbrot", 22, 540, 46, ["Rindfleisch", "Paprika", "Sojasauce", "Knoblauch"], "Portionsweise scharf anbraten."],
+        ["mk-31", "Rinderrouladen mit Rotkohl & Kartoffelstampf", "Klassisch", "Abendbrot", 90, 690, 49, ["Rinderrouladen", "Cornichons", "Senf", "Zwiebeln", "Rotkohl", "Kartoffeln"], "Sud nach dem Schmoren entfetten."],
+        ["mk-32", "Spargel mit Sauce Hollandaise / brauner Butter, Schinken & Kartoffeln", "Klassisch", "Abendbrot", 30, 560, 32, ["Spargel", "Schinken", "Kartoffeln", "Butter"], "Mit einer Prise Zucker und Salz garziehen."],
+        ["mk-33", "Schlemmerfilet mit Reis und Buttergemüse", "Nordisch", "Abendbrot", 35, 580, 39, ["Schlemmerfilet", "Reis", "Buttergemüse"], "Offen überkrusten lassen."],
+        ["mk-34", "Fisch in Alufolie mit Gemüse", "Nordisch", "Abendbrot", 25, 440, 38, ["Fisch", "Gemüse", "Zitrone", "Kräuter"], "Päckchen gut verschließen."],
+        ["mk-35", "Pommes und Ofengemüse mit Feta / Hähnchenkeulen", "Mediterran", "Abendbrot", 40, 660, 40, ["Pommes", "Ofengemüse", "Feta", "Hähnchenkeulen"], "Einmal wenden."],
+        ["mk-36", "Ofengemüse-Sandwich mit Feta, Hummus & Sauerteigbrot", "Orient", "Mittag", 20, 510, 22, ["Sauerteigbrot", "Ofengemüse", "Feta", "Hummus"], "Hummus als Feuchtigkeitsschutz aufstreichen."],
+        ["mk-37", "Spinat-Schafskäse-Kartoffelgratin", "Mediterran", "Abendbrot", 45, 630, 26, ["Kartoffeln", "Spinat", "Schafskäse", "Sahne"], "Kartoffeln dünn hobeln."],
+        ["mk-38", "Kürbissuppe mit Ofenkürbis, gerösteten Kürbiskernen & Koriander", "Klassisch", "Mittag", 30, 450, 15, ["Hokkaido", "Kürbiskerne", "Koriander", "Brühe"], "Kürbiskerne trocken anrösten."],
+        ["mk-39", "Kartoffelsuppe mit Würstchen und Schmand", "Klassisch", "Mittag", 30, 550, 21, ["Kartoffeln", "Würstchen", "Schmand", "Lauch"], "Würstchen erst am Schluss erwärmen."],
+        ["mk-40", "Kartoffelpüree mit Sauerkraut und Nürnberger Würstchen", "Klassisch", "Abendbrot", 30, 640, 28, ["Kartoffeln", "Sauerkraut", "Nürnberger Würstchen"], "Sauerkraut mit Apfel oder Kümmel abschmecken."],
+        ["mk-41", "Kartoffelpüree mit Spinat und Fischstäbchen", "Nordisch", "Abendbrot", 25, 570, 29, ["Kartoffeln", "Spinat", "Fischstäbchen"], "Püree locker stampfen."],
+        ["mk-42", "Schaschlik-Spieße mit Paprika, Zwiebeln & Hähnchen in Honig-Bier-Glasur", "Klassisch", "Abendbrot", 35, 610, 45, ["Hähnchen", "Paprika", "Zwiebeln", "Honig", "Bier"], "Glasur erst am Schluss einpinseln."]
+      ].map(([id, title, cuisine, meal, mins, kcal, protein, ingredients, tip]) => ({
+        id, title, cuisine, meal, mins, kcal, protein, ingredients, tip,
+        steps: [
+          `${ingredients.slice(0, 3).join(", ")} vorbereiten und zuschneiden.`,
+          `Hauptkomponente anbraten bzw. aufsetzen (${mins} Min Gesamtdauer).`,
+          `${tip}`
+        ],
+        rating: "neutral",
+        comments: []
+      }));
+
+      const GENERATED_IDEAS = (() => {
+        const PROFILES = {
+          Mediterran: {
+            proteins: ["Lachsfilet", "Wolfsbarsch", "Hähnchenbrust", "Garnelen", "Kichererbsen", "Weiße Bohnen", "Ricotta-Gnocchi"],
+            bases: ["mit Vollkornspaghetti", "mit Risotto", "mit Orzo", "mit Ciabatta", "mit Ofenkartoffeln"],
+            veg: ["Zucchini & Cherrytomaten", "Fenchel & Tomaten", "Aubergine & Basilikum", "Spinat & Pinienkerne", "Artischocken & Oliven", "Paprika & Kapern"],
+            sauces: ["Zitronen-Olivenöl", "Weißwein-Knoblauch", "Tomaten-Kräuter-Sud", "Basilikum-Pesto-Note", "Kapern-Butter"],
+            finishes: ["Parmesan", "geröstete Pinienkerne", "Zitronenabrieb", "frisches Basilikum"],
+            meals: ["Abendbrot", "Mittag", "Abendbrot"],
+            kcalBase: 510, proteinBase: 34
+          },
+          Nordisch: {
+            proteins: ["Kabeljau", "Lachs", "Matjes-Alternative (Hering)", "Scholle", "Forelle", "Rote Linsen"],
+            bases: ["mit Dillkartoffeln", "mit Roggenbrot", "mit Graupen", "mit Petersilienkartoffeln", "mit Hafer-Crumble"],
+            veg: ["Rosenkohl & Apfel", "Grünkohl & Zwiebel", "Rotkohl & Birne", "Wirsing & Kümmel", "Möhren & Pastinaken", "Gurke & Dill"],
+            sauces: ["Senf-Dill-Sauce", "braune Butter", "Meerrettich-Schmand", "klare Fischbrühe", "Apfel-Zwiebel-Jus"],
+            finishes: ["frischer Dill", "geröstete Sonnenblumenkerne", "Zitronensaft", "Schnittlauch"],
+            meals: ["Abendbrot", "Abendbrot", "Mittag"],
+            kcalBase: 490, proteinBase: 36
+          },
+          Klassisch: {
+            proteins: ["Rinderhüfte", "Schweinefilet", "Hähnchenkeulen", "Linsen-Bratling", "Kabeljau", "Pilz-Ragout"],
+            bases: ["mit Kartoffelpüree", "mit Salzkartoffeln", "mit Spätzle", "mit Semmelknödel-Scheiben", "mit Ofengemüse"],
+            veg: ["Rosenkohl", "Bohnen im Speckmantel", "Erbsen & Möhren", "Sauerkraut mit Apfel", "Kohlrabi", "Lauch & Sellerie"],
+            sauces: ["dunkler Bratensaft", "Senf-Rahm", "Apfel-Zwiebel-Sauce", "Kräuterbutter", "Wacholder-Jus"],
+            finishes: ["Petersilie", "Röstzwiebeln", "etwas Zitronensaft", "Muskat"],
+            meals: ["Abendbrot", "Mittag", "Abendbrot"],
+            kcalBase: 560, proteinBase: 38
+          },
+          Asiatisch: {
+            proteins: ["Tofu (knusprig)", "Rindfleisch-Streifen", "Hähnchenschenkel", "Garnelen", "Edamame & Tofu", "Lachs"],
+            bases: ["mit Jasminreis", "mit Udon-Nudeln", "mit Glasnudeln", "mit Vollkornreis", "mit Blumenkohlreis"],
+            veg: ["Pak Choi & Knoblauch", "Brokkoli & Shiitake", "Zuckerschoten & Karotte", "Aubergine & Ingwer", "Chinakohl & Sesam"],
+            sauces: ["Ingwer-Soja-Glasur", "Knoblauch-Chili-Sud", "Sesam-Ponzu", "Teriyaki-Reduktion", "Erdnuss-Limetten-Sauce"],
+            finishes: ["gerösteter Sesam", "Frühlingszwiebeln", "Koriander", "Limettenspalte"],
+            meals: ["Abendbrot", "Mittag", "Abendbrot"],
+            kcalBase: 500, proteinBase: 35
+          },
+          Orient: {
+            proteins: ["Kichererbsen", "Lammhack-Spieße", "Hähnchenbrust", "Rote Linsen", "Halloumi", "Falafel"],
+            bases: ["mit Couscous", "mit Bulgur", "mit Fladenbrot", "mit Safranreis", "mit Hummus-Bett"],
+            veg: ["Aubergine & Granatapfel", "Karotten & Kreuzkümmel", "Tomaten & Gurke", "Spinat & Knoblauch", "Blumenkohl & Mandeln"],
+            sauces: ["Tahini-Zitrone", "Knoblauch-Joghurt", "Harissa-Tomate", "Minz-Joghurt", "Granatapfel-Jus"],
+            finishes: ["Granatapfelkerne", "geröstete Mandeln", "Minze", "Sumach"],
+            meals: ["Mittag", "Abendbrot", "Abendbrot"],
+            kcalBase: 495, proteinBase: 30
+          },
+          Mexikanisch: {
+            proteins: ["Schwarze Bohnen", "Hähnchenstreifen", "Rindfleisch-Barbacoa", "Putenbrust", "Süßkartoffel & Bohnen", "Garnelen"],
+            bases: ["mit Limettenreis", "mit Mais-Tortillas", "mit Nacho-Chips", "mit Quinoa", "mit Taco-Schalen"],
+            veg: ["Mais & Paprika", "Jalapeño & Tomate", "Avocado & Zwiebel", "Zucchini & Koriander", "Rote Zwiebeln & Limette"],
+            sauces: ["Chipotle-Tomate", "Salsa Verde", "Limetten-Knoblauch-Crema", "Koriander-Chili-Öl", "geröstete Paprika-Sauce"],
+            finishes: ["Koriander", "Limette", "Cotija/Feta-Brösel", "rote Zwiebelringe"],
+            meals: ["Abendbrot", "Mittag", "Abendbrot"],
+            kcalBase: 530, proteinBase: 35
+          }
+        };
+
+        function mulberry32(seed) {
+          let a = seed >>> 0;
+          return function () {
+            a |= 0;
+            a = (a + 0x6D2B79F5) | 0;
+            let t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+
+        const rand = mulberry32(20261230);
+        const cuisines = Object.keys(PROFILES);
+        const seenTitles = new Set();
+        const pool = [];
+
+        let guard = 0;
+        while (pool.length < 6000 && guard < 120000) {
+          guard++;
+          const cuisine = cuisines[guard % cuisines.length];
+          const prof = PROFILES[cuisine];
+          const protein = prof.proteins[Math.floor(rand() * prof.proteins.length)];
+          const base = prof.bases[Math.floor(rand() * prof.bases.length)];
+          const veg = prof.veg[Math.floor(rand() * prof.veg.length)];
+          const sauce = prof.sauces[Math.floor(rand() * prof.sauces.length)];
+          const finish = prof.finishes[Math.floor(rand() * prof.finishes.length)];
+          if (protein.toLowerCase().includes("kartoffel") && base.toLowerCase().includes("kartoffel")) continue;
+          if (protein.toLowerCase().includes("linsen") && veg.toLowerCase().includes("linsen")) continue;
+          if (sauce.toLowerCase().includes("butter") && veg.toLowerCase().includes("speckmantel")) continue;
+          const title = `${protein} ${base} mit ${veg} & ${sauce}`;
+          if (seenTitles.has(title)) continue;
+          seenTitles.add(title);
+          pool.push({
+            id: `gen-${pool.length + 1}`,
+            title, cuisine,
+            meal: prof.meals[Math.floor(rand() * prof.meals.length)],
+            mins: 18 + Math.floor(rand() * 28),
+            kcal: prof.kcalBase + Math.floor((rand() - 0.45) * 180),
+            protein: prof.proteinBase + Math.floor((rand() - 0.4) * 16),
+            ingredients: [protein, base.replace(/^mit\s+/i, ""), veg, sauce, finish],
+            tip: `Zum Schluss mit ${finish} abrunden – Säure und Salz erst ganz am Ende final abschmecken.`,
+            steps: [
+              `${protein} würzen und ${veg} vorbereiten.`,
+              `${base.replace(/^mit\s+/i, "")} parallel garen.`,
+              `${sauce} erhitzen, alles zusammenführen und mit ${finish} servieren.`
+            ],
+            rating: "neutral",
+            comments: [],
+            isGenerated: true
+          });
+        }
+        return pool;
+      })();
+
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (_) {}
+
+      let state = {
+        tab: "start",
+        cuisine: "Alle",
+        query: "",
+        hideBad: true,
+        quoteIdx: 0,
+        page: 1,
+        author: saved?.author || "Martin",
+        collection: Array.isArray(saved?.collection) && saved.collection.length ? saved.collection : INITIAL_COLLECTION,
+        genRatings: saved?.genRatings || {}
+      };
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            author: state.author,
+            collection: state.collection,
+            genRatings: state.genRatings
+          }));
+        } catch (_) {}
+      }
+
+      function getRating(r) {
+        return r.isGenerated ? (state.genRatings[r.id] || "neutral") : (r.rating || "neutral");
+      }
+
+      window.setRating = (id, val, isGen) => {
+        if (isGen) state.genRatings[id] = val;
+        else {
+          const r = state.collection.find(x => x.id === id);
+          if (r) r.rating = val;
+        }
+        persist();
+        render();
+      };
+
+      function weatherTop5() {
+        const warmKeywords = ["Suppe", "Eintopf", "Auflauf", "Rouladen", "Ente", "Risotto", "Gratin", "Püree", "Kürbis", "Linsen"];
+        return state.collection
+          .map(r => ({
+            r,
+            score: (warmKeywords.some(k => r.title.toLowerCase().includes(k.toLowerCase())) ? 2 : 0) +
+              (r.rating === "good" ? 3 : r.rating === "bad" ? -5 : 0)
+          }))
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 5)
+          .map(x => x.r);
+      }
+
+      function render() {
+        try {
+          document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
+          const app = document.getElementById("app");
+          const chips = `<div class="chips">${CUISINES.map(c => `<button class="chip ${state.cuisine === c ? "active" : ""}" onclick="setCuisine('${c}')">${c}</button>`).join("")}</div>`;
+
+          if (state.tab === "start") {
+            app.innerHTML = `
+              <section class="card">
+                <div class="meta">Dezember · Wärmendes Wetter</div>
+                <h1 style="margin:6px 0 8px;">Willkommen zurück, Martin &amp; Katharina</h1>
+                <div class="quote">${QUOTES[state.quoteIdx % QUOTES.length]} <button class="btn-ghost" onclick="nextQuote()">Nächstes Zitat</button></div>
+                ${chips}
+              </section>
+              <section class="card">
+                <h2 style="margin-top:0;">Top 5 zum Wetter</h2>
+                <div class="grid">${weatherTop5().map(cardHtml).join("")}</div>
+              </section>
+            `;
+          } else if (state.tab === "sammlung") {
+            const list = state.collection.filter(r =>
+              (state.cuisine === "Alle" || r.cuisine === state.cuisine) &&
+              (!state.hideBad || getRating(r) !== "bad") &&
+              (!state.query || r.title.toLowerCase().includes(state.query.toLowerCase()))
+            );
+            app.innerHTML = `
+              <section class="card">
+                <h2 style="margin-top:0;">Unsere Sammlung (${list.length})</h2>
+                <input placeholder="Suchen..." value="${state.query}" oninput="setQuery(this.value)" />
+                <label style="display:inline-flex;gap:8px;align-items:center;"><input type="checkbox" ${state.hideBad ? "checked" : ""} onchange="toggleBad(this.checked)" style="width:auto;margin:0;" /> Schlecht bewertete ausblenden</label>
+                ${chips}
+              </section>
+              <div class="grid">${list.map(cardHtml).join("")}</div>
+            `;
+          } else if (state.tab === "top") {
+            const tops = [...state.collection, ...GENERATED_IDEAS.filter(g => state.genRatings[g.id] === "good")]
+              .filter(r => getRating(r) === "good");
+            app.innerHTML = `
+              <section class="card"><h2 style="margin-top:0;">Top Rezepte (${tops.length})</h2></section>
+              <div class="grid">${tops.length ? tops.map(cardHtml).join("") : '<div class="card">Noch keine Gerichte als „Gut“ markiert.</div>'}</div>
+            `;
+          } else if (state.tab === "vorschlaege") {
+            const list = GENERATED_IDEAS.filter(r =>
+              (state.cuisine === "Alle" || r.cuisine === state.cuisine) &&
+              (!state.hideBad || getRating(r) !== "bad") &&
+              (!state.query || r.title.toLowerCase().includes(state.query.toLowerCase()))
+            );
+            const pageSize = 24;
+            const maxPage = Math.max(1, Math.ceil(list.length / pageSize));
+            state.page = Math.min(state.page, maxPage);
+            const slice = list.slice((state.page - 1) * pageSize, state.page * pageSize);
+            app.innerHTML = `
+              <section class="card">
+                <h2 style="margin-top:0;">Vorschläge (${list.length.toLocaleString("de-DE")} Treffer)</h2>
+                <input placeholder="Nach Zutat oder Richtung suchen..." value="${state.query}" oninput="setQuery(this.value)" />
+                ${chips}
+                <div class="row">
+                  <button class="btn-ghost" onclick="setPage(${Math.max(1, state.page - 1)})">Zurück</button>
+                  <span class="meta">Seite ${state.page} / ${maxPage}</span>
+                  <button class="btn-ghost" onclick="setPage(${Math.min(maxPage, state.page + 1)})">Weiter</button>
+                </div>
+              </section>
+              <div class="grid">${slice.map(cardHtml).join("")}</div>
+            `;
+          } else {
+            app.innerHTML = `
+              <section class="card">
+                <h2 style="margin-top:0;">Neues Rezept anlegen</h2>
+                <form onsubmit="addRecipe(event)">
+                  <label>Titel <input name="title" required /></label>
+                  <label>Küche <select name="cuisine">${CUISINES.filter(c => c !== "Alle").map(c => `<option>${c}</option>`).join("")}</select></label>
+                  <label>Mahlzeit <select name="meal"><option>Abendbrot</option><option>Mittag</option></select></label>
+                  <label>Dauer (Min) <input name="mins" type="number" value="25" required /></label>
+                  <label>kcal <input name="kcal" type="number" value="540" required /></label>
+                  <label>Protein (g) <input name="protein" type="number" value="35" required /></label>
+                  <label>Zutaten (kommagetrennt) <input name="ingredients" /></label>
+                  <label>Zubereitung (ein Schritt pro Zeile) <textarea name="steps" rows="4"></textarea></label>
+                  <label>Kochkniff <textarea name="tip" rows="2"></textarea></label>
+                  <button class="btn" type="submit">Speichern</button>
+                </form>
+              </section>
+              <section class="card">
+                <h3 style="margin-top:0;">Export für recipes.json</h3>
+                <textarea rows="6" readonly>${JSON.stringify(state.collection, null, 2)}</textarea>
+              </section>
+            `;
+          }
+        } catch (err) {
+          showFatalError(err);
+        }
+      }
+
+      function cardHtml(r) {
+        const rating = getRating(r);
+        return `
+          <article class="card" style="margin:0;">
+            <strong style="cursor:pointer;" onclick="openDetail('${r.id}', ${!!r.isGenerated})">${r.title}</strong>
+            <div class="meta">${r.cuisine} · ${r.meal} · ${r.mins} Min · ${r.kcal} kcal · ${r.protein} g Protein</div>
+            <div class="tip">${r.tip}</div>
             <div class="row">
-              <button class="btn-ghost" onclick="setPage(${Math.max(1, state.page - 1)})">Zurück</button>
-              <span class="meta">Seite ${state.page} /${maxPage}</span>
-              <button class="btn-ghost" onclick="setPage(${Math.min(maxPage, state.page + 1)})">Weiter</button>
+              <button class="btn-ghost ${rating === "good" ? "good" : ""}" onclick="setRating('${r.id}','good',${!!r.isGenerated})">Gut</button>
+              <button class="btn-ghost ${rating === "bad" ? "bad" : ""}" onclick="setRating('${r.id}','bad',${!!r.isGenerated})">Schlecht</button>
+              <button class="btn-ghost" onclick="setRating('${r.id}','neutral',${!!r.isGenerated})">Neutral</button>
+              <button class="btn-ghost" onclick="openDetail('${r.id}',${!!r.isGenerated})">Details</button>
             </div>
-          </section>
-          <div class="grid">${slice.map(cardHtml).join("")}</div>
-        `;
-      } else {
-        app.innerHTML = `
-          <section class="card">
-            <h2 style="margin-top:0;">Neues Rezept anlegen</h2>
-            <form onsubmit="addRecipe(event)">
-              <label>Titel <input name="title" required /></label>
-              <label>Küche <select name="cuisine">${CUISINES.filter(c => c !== "Alle").map(c => `<option>${c}</option>`).join("")}</select></label>
-              <label>Mahlzeit <select name="meal"><option>Abendbrot</option><option>Mittag</option></select></label>
-              <label>Dauer (Min) <input name="mins" type="number" value="25" required /></label>
-              <label>kcal <input name="kcal" type="number" value="540" required /></label>
-              <label>Protein (g) <input name="protein" type="number" value="35" required /></label>
-              <label>Zutaten (kommagetrennt) <input name="ingredients" /></label>
-              <label>Zubereitung (ein Schritt pro Zeile) <textarea name="steps" rows="4"></textarea></label>
-              <label>Kochkniff <textarea name="tip" rows="2"></textarea></label>
-              <button class="btn" type="submit">Speichern</button>
-            </form>
-          </section>
-          <section class="card">
-            <h3 style="margin-top:0;">Export für recipes.json</h3>
-            <textarea rows="6" readonly>${JSON.stringify(state.collection, null, 2)}</textarea>
-          </section>
+          </article>
         `;
       }
-    }
 
-    function cardHtml(r) {
-      const rating = getRating(r);
-      return `
-        <article class="card" style="margin:0;">
-          <strong style="cursor:pointer;" onclick="openDetail('${r.id}', ${!!r.isGenerated})">${r.title}</strong>
-          <div class="meta">${r.cuisine} · ${r.meal} ·${r.mins} Min · ${r.kcal} kcal · ${r.protein} g Protein</div>
+      window.openDetail = (id, isGen) => {
+        const r = isGen ? GENERATED_IDEAS.find(x => x.id === id) : state.collection.find(x => x.id === id);
+        if (!r) return;
+        const comments = (r.comments || []).map(c => `<div><strong>${c.author}:</strong> ${c.text} <span class="meta">(${c.date})</span></div>`).join("");
+        document.getElementById("detailContent").innerHTML = `
+          <h2 style="margin-top:0;">${r.title}</h2>
+          <div class="meta">${r.cuisine} · ${r.meal} · ${r.mins} Min · ${r.kcal} kcal · ${r.protein} g Protein</div>
+          <h4>Zutaten</h4><p>${r.ingredients.join(", ")}</p>
+          <h4>Zubereitung</h4><ol>${(r.steps || []).map(s => `<li>${s}</li>`).join("")}</ol>
           <div class="tip">${r.tip}</div>
           <div class="row">
-            <button class="btn-ghost ${rating === "good" ? "good" : ""}" onclick="setRating('${r
+            ${isGen
+              ? `<button class="btn" onclick="adoptGen('${r.id}')">In Sammlung übernehmen</button>`
+              : `<button class="btn" onclick="closeDetail();openEdit('${r.id}')">Anpassen &amp; Zubereitung bearbeiten</button>`
+            }
+            <button class="btn-ghost" onclick="closeDetail()">Schließen</button>
+          </div>
+          ${!isGen ? `
+            <h4>Kommentare</h4>
+            ${comments || '<div class="meta">Noch keine Kommentare.</div>'}
+            <form class="row" onsubmit="addComment(event,'${r.id}')">
+              <select name="author" style="width:auto;margin:0;">
+                <option ${state.author === "Martin" ? "selected" : ""}>Martin</option>
+                <option ${state.author === "Katharina" ? "selected" : ""}>Katharina</option>
+              </select>
+              <input name="text" placeholder="Kommentar..." required style="flex:1;margin:0;" />
+              <button class="btn-ghost" type="submit">Posten</button>
+            </form>
+          ` : ""}
+        `;
+        document.getElementById("detailModal").classList.add("open");
+      };
+      window.closeDetail = () => document.getElementById("detailModal").classList.remove("open");
+
+      window.openEdit = (id) => {
+        const r = state.collection.find(x => x.id === id);
+        if (!r) return;
+        const f = document.querySelector("#editModal form");
+        f.id.value = r.id; f.title.value = r.title; f.cuisine.value = r.cuisine; f.meal.value = r.meal;
+        f.mins.value = r.mins; f.kcal.value = r.kcal; f.protein.value = r.protein;
+        f.ingredients.value = r.ingredients.join(", ");
+        f.steps.value = (r.steps || []).join("\n");
+        f.tip.value = r.tip;
+        document.getElementById("editModal").classList.add("open");
+      };
+      window.closeEdit = () => document.getElementById("editModal").classList.remove("open");
+
+      window.saveEdit = (e) => {
+        e.preventDefault();
+        const f = e.target;
+        const r = state.collection.find(x => x.id === f.id.value);
+        if (!r) return;
+        r.title = f.title.value.trim(); r.cuisine = f.cuisine.value; r.meal = f.meal.value;
+        r.mins = Number(f.mins.value); r.kcal = Number(f.kcal.value); r.protein = Number(f.protein.value);
+        r.ingredients = f.ingredients.value.split(",").map(s => s.trim()).filter(Boolean);
+        r.steps = f.steps.value.split("\n").map(s => s.trim()).filter(Boolean);
+        r.tip = f.tip.value.trim();
+        persist(); closeEdit(); render();
+      };
+
+      window.addComment = (e, id) => {
+        e.preventDefault();
+        const r = state.collection.find(x => x.id === id);
+        if (!r) return;
+        state.author = e.target.author.value;
+        r.comments.push({ author: state.author, text: e.target.text.value.trim(), date: new Date().toLocaleDateString("de-DE") });
+        persist(); openDetail(id, false);
+      };
+
+      window.addRecipe = (e) => {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        state.collection.unshift({
+          id: "mk-" + Date.now(),
+          title: String(f.get("title")).trim(),
+          cuisine: f.get("cuisine"), meal: f.get("meal"),
+          mins: Number(f.get("mins")), kcal: Number(f.get("kcal")), protein: Number(f.get("protein")),
+          ingredients: String(f.get("ingredients") || "").split(",").map(s => s.trim()).filter(Boolean),
+          steps: String(f.get("steps") || "").split("\n").map(s => s.trim()).filter(Boolean),
+          tip: String(f.get("tip") || "Frisch abschmecken.").trim(),
+          rating: "neutral", comments: []
+        });
+        persist(); state.tab = "sammlung"; render();
+      };
+
+      window.adoptGen = (id) => {
+        const g = GENERATED_IDEAS.find(x => x.id === id);
+        if (!g) return;
+        state.collection.unshift({ ...g, id: "mk-" + Date.now(), isGenerated: false, rating: "neutral", comments: [] });
+        persist(); closeDetail(); state.tab = "sammlung"; render();
+      };
+
+      window.setCuisine = (c) => { state.cuisine = c; state.page = 1; render(); };
+      window.setQuery = (q) => { state.query = q; state.page = 1; render(); };
+      window.toggleBad = (v) => { state.hideBad = v; render(); };
+      window.setPage = (p) => { state.page = p; render(); };
+      window.nextQuote = () => { state.quoteIdx++; render(); };
+
+      if (!saved?.collection) {
+        fetch("./recipes.json", { cache: "no-store" })
+          .then(res => (res.ok ? res.json() : null))
+          .then(data => {
+            if (Array.isArray(data) && data.length > 0) {
+              state.collection = data;
+              render();
+            }
+          })
+          .catch(() => {});
+      }
+
+      document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => { state.tab = b.dataset.tab; render(); }));
+      render();
+    } catch (err) {
+      showFatalError(err);
+    }
+  </script>
+</body>
+</html>
